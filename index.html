@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Лабораторна робота №5 — Проекціювання (триметрія на x = 0)</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <div id="stage" class="stage"></div>
+
+  <div class="panel">
+    <h1>Проекціювання</h1>
+    <div class="sub">Лаб. №5 · триметрія на площину x = 0 · зірка-призма</div>
+
+    <fieldset>
+      <legend>Параметри проекціювання</legend>
+      <div class="formula">
+        <b>M</b> = R<sub>Y</sub>(β) · R<sub>Z</sub>(γ) · M<sub>ОРТ</sub>(x=0)<br>
+        [x′ y′ z′ 1] = [x y z 1] · <b>M</b>, &nbsp;x′ = 0
+      </div>
+      <div class="two">
+        <div class="row"><label>Oy (β), °</label><input id="beta" type="number" step="5"></div>
+        <div class="row"><label>Oz (γ), °</label><input id="gamma" type="number" step="5"></div>
+      </div>
+      <div class="mat" id="matrix"></div>
+      <div class="readout">коеф. спотворення: X = <b id="kx">–</b>, Y = <b id="ky">–</b>, Z = <b id="kz">–</b></div>
+      <div class="presets">
+        <button class="secondary" data-view="0,0">Спереду</button>
+        <button class="secondary" data-view="0,-90">Зверху</button>
+        <button class="secondary" data-view="40,-30">Триметрія</button>
+      </div>
+      <div class="hint">Кожен вид проекції має власні параметри — для триметрії це два кути обертання навколо осей Y та Z. Рівні кути в діметрії/ізометрії дали б однакові коефіцієнти спотворення.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Параметри фігури</legend>
+      <div class="row"><label>Scale</label><input id="scale" type="number" step="1"></div>
+      <div class="row"><label>Height</label><input id="height" type="number" step="5"></div>
+      <div class="row"><label>Променів</label><input id="points" type="number" step="1"></div>
+      <div class="row"><label>r / R</label><input id="ratio" type="number" step="0.05"></div>
+      <div class="row"><label>Скручування, °</label><input id="twist" type="number" step="5"></div>
+      <div class="hint">Scale — зовнішній радіус зірки, r/R — відношення внутрішнього радіуса до зовнішнього, скручування — поворот верхньої грані відносно нижньої.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Евклідові перетворення фігури</legend>
+      <div class="hint" style="margin-top:0">Translation offset</div>
+      <div class="two"><div class="row"><label>Ox</label><input id="otx" type="number" step="5"></div><div class="row"><label>Oy</label><input id="oty" type="number" step="5"></div></div>
+      <div class="row"><label>Oz</label><input id="otz" type="number" step="5"></div>
+      <div class="hint">Rotation offset (навколо власного центру фігури, рожева точка)</div>
+      <div class="two"><div class="row"><label>Ox, °</label><input id="orx" type="number" step="5"></div><div class="row"><label>Oy, °</label><input id="ory" type="number" step="5"></div></div>
+      <div class="row"><label>Oz, °</label><input id="orz" type="number" step="5"></div>
+      <div class="btns">
+        <button id="apply">Apply</button>
+        <button class="secondary" id="defaultBtn">Default</button>
+      </div>
+      <div class="readout">положення: зсув (<b id="roT">–</b>), кути (<b id="roR">–</b>)</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Анімація</legend>
+      <div class="row"><label>параметр</label>
+        <select id="animParam">
+          <option value="height">Height</option>
+          <option value="scale">Scale</option>
+          <option value="twist">Скручування</option>
+          <option value="ratio">r / R</option>
+        </select></div>
+      <div class="two">
+        <div class="row"><label>min</label><input id="aMin" type="number" step="1"></div>
+        <div class="row"><label>max</label><input id="aMax" type="number" step="1"></div>
+      </div>
+      <div class="row"><label>швидк./с</label><input id="aRate" type="number" step="1"></div>
+      <div class="hint">Одночасно кожну секунду фігура зсувається та обертається на:</div>
+      <div class="two"><div class="row"><label>зсув x</label><input id="adtx" type="number" step="5"></div><div class="row"><label>зсув y</label><input id="adty" type="number" step="5"></div></div>
+      <div class="row"><label>зсув z</label><input id="adtz" type="number" step="5"></div>
+      <div class="two"><div class="row"><label>обер. x,°</label><input id="adrx" type="number" step="5"></div><div class="row"><label>обер. y,°</label><input id="adry" type="number" step="5"></div></div>
+      <div class="row"><label>обер. z,°</label><input id="adrz" type="number" step="5"></div>
+      <div class="row"><label>межа зсуву</label><input id="aLimit" type="number" step="5"></div>
+      <button id="animBtn">▶ Animation</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Вигляд</legend>
+      <label class="check"><input type="checkbox" id="showAxes" checked> Осі координат</label>
+      <label class="check"><input type="checkbox" id="showCenter" checked> Центр і вісь фігури</label>
+      <div class="row"><label>масштаб</label><input id="zoom" type="range" min="0.4" max="3" step="0.05" value="1"><span class="val" id="zoomVal">×1.0</span></div>
+    </fieldset>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
